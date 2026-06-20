@@ -1,0 +1,9 @@
+{
+  "name": "analyst-desk",
+  "version": "1.0.0",
+  "description": "Multi-market AI trading analyst — crypto, stocks, forex, futures",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}

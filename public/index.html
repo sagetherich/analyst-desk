@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analyst Desk — Multi-Market AI Trading Analysis</title>
+<meta name="description" content="Multi-agent AI trading analyst for crypto, stocks, forex, and futures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app">
+  <div class="hdr">
+    <div class="brand"><span>◈</span> Analyst Desk</div>
+    <div class="badges">
+      <span class="badge bg-green" id="feed-status">ready</span>
+      <span class="badge bg-purple" id="memory-badge">memory: 0</span>
+      <span class="badge bg-amber" id="session-badge">checking...</span>
+      <span class="badge bg-gray" id="asset-badge">CRYPTO</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="analyze">Analyze</button>
+    <button class="tab" data-tab="journal">Journal</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </div>
+
+  <!-- ANALYZE PANEL -->
+  <div id="panel-analyze" class="panel active">
+
+    <div class="section-label">Asset class</div>
+    <div class="asset-selector">
+      <button class="asset-btn active" id="btn-crypto" data-asset="crypto"><span class="ab-icon">₿</span><span class="ab-label">Crypto</span><span class="ab-sub">BTC · ETH · SOL</span></button>
+      <button class="asset-btn" id="btn-stocks" data-asset="stocks"><span class="ab-icon">📈</span><span class="ab-label">Stocks</span><span class="ab-sub">AAPL · TSLA · SPY</span></button>
+      <button class="asset-btn" id="btn-forex" data-asset="forex"><span class="ab-icon">💱</span><span class="ab-label">Forex</span><span class="ab-sub">EUR/USD · GBP · JPY</span></button>
+      <button class="asset-btn" id="btn-futures" data-asset="futures"><span class="ab-icon">🛢️</span><span class="ab-label">Futures</span><span class="ab-sub">ES · NQ · CL · GC</span></button>
+    </div>
+
+    <div class="market-row">
+      <div class="field-group">
+        <label id="inst-label">Symbol</label>
+        <select id="instrument-select"></select>
+      </div>
+      <div class="field-group">
+        <label>Timeframe</label>
+        <select id="tf-select">
+          <option>1m</option><option>3m</option><option>5m</option>
+          <option value="15m" selected>15m</option><option>30m</option>
+          <option>1h</option><option>4h</option><option>1D</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-group" id="custom-row" style="display:none;margin-bottom:1rem;">
+      <label>Custom symbol / ticker</label>
+      <input type="text" id="custom-input" placeholder="e.g. AAPL, EUR/USD, ES1!, GC1!" />
+    </div>
+
+    <div class="live-bar">
+      <div class="live-card"><div class="lc-label">Price</div><div class="lc-val" id="lc-price">—</div><div class="lc-sub" id="lc-updated">—</div></div>
+      <div class="live-card"><div class="lc-label">24h / Day chg</div><div class="lc-val" id="lc-change">—</div><div class="lc-sub" id="lc-high">—</div></div>
+      <div class="live-card"><div class="lc-label">Volume</div><div class="lc-val" id="lc-vol">—</div><div class="lc-sub" id="lc-low">—</div></div>
+      <div class="live-card"><div class="lc-label" id="lc-label4">Market cap</div><div class="lc-val" id="lc-mcap">—</div><div class="lc-sub" id="lc-rank">—</div></div>
+    </div>
+
+    <div class="news-strip">
+      <div class="news-hdr"><div class="news-hdr-left"><div class="live-dot"></div><span id="news-hdr-label">Live news</span></div><span class="news-src" id="news-src">loading...</span></div>
+      <div class="news-list" id="news-list"><div class="news-item"><div class="ac-detail pulse">Macro agent will fetch live...</div></div></div>
+    </div>
+
+    <div class="econ-strip">
+      <div class="econ-hdr"><span class="econ-title">📅 Economic calendar</span><span class="news-src" id="econ-status">auto via web search</span></div>
+      <div class="econ-list" id="econ-list"><div class="econ-item" style="color:var(--text-secondary);">Fetched when agents run...</div></div>
+    </div>
+
+    <div class="section-label">Market sessions</div>
+    <div class="session-bar" id="session-bar"></div>
+
+    <div class="section-label">Pre-analysis checklist <span class="inline-note">— auto where possible</span></div>
+    <div class="checklist-box">
+      <div class="check-item"><div class="check-icon auto-warn" id="ci-session">!</div><div class="check-label">Market is in active trading hours<span class="auto-tag">auto</span><div class="check-sub" id="cs-session">Checking...</div></div></div>
+      <div class="check-item"><div class="check-icon" id="ci-news" data-check="news">?</div><div class="check-label">No high-impact event in next 60 min<span class="auto-tag">auto after run</span><div class="check-sub" id="cs-news">Macro agent scans calendar automatically</div></div></div>
+      <div class="check-item"><div class="check-icon" id="ci-bars" data-check="bars">?</div><div class="check-label">80–120 candles visible on chart<span class="auto-tag">auto after upload</span><div class="check-sub" id="cs-bars">QA agent verifies after chart upload</div></div></div>
+      <div class="check-item"><div class="check-icon" id="ci-candles" data-check="candles">?</div><div class="check-label">Standard candlesticks (not Heikin Ashi / line)<span class="auto-tag">auto after upload</span><div class="check-sub" id="cs-candles">QA agent detects candle type</div></div></div>
+      <div class="check-item"><div class="check-icon" id="ci-volume" data-check="volume">?</div><div class="check-label">Volume bars visible at chart bottom<span class="auto-tag">auto after upload</span><div class="check-sub" id="cs-volume">QA agent confirms volume panel</div></div></div>
+      <div class="check-item"><div class="check-icon checked" id="ci-bias" data-check="bias">✓</div><div class="check-label">No directional bias — letting agents decide<div class="check-sub">Manual — only you know this</div></div></div>
+      <div class="checklist-footer"><span class="cl-score-label">Ready: <span id="cl-score-val">—</span></span><span id="cl-verdict" class="cl-verdict">Upload chart to auto-complete</span></div>
+    </div>
+
+    <div id="memory-box-wrap" style="display:none;">
+      <div class="section-label">Journal memory</div>
+      <div class="memory-box" id="memory-box"></div>
+    </div>
+
+    <div class="section-label">Confidence threshold</div>
+    <div class="conf-control">
+      <div class="conf-row-top"><span class="conf-title">Minimum to approve a trade</span><span class="conf-val-display" id="conf-display">70%</span></div>
+      <input type="range" min="50" max="95" step="5" value="70" id="conf-slider">
+      <div class="conf-labels"><span>50% loose</span><span>70% standard</span><span>95% strict</span></div>
+      <div class="conf-hint" id="conf-hint">Standard — good balance of quality vs opportunity.</div>
+    </div>
+
+    <div class="threshold-block" id="threshold-block"></div>
+
+    <div class="upload-zone" id="drop-zone">
+      <input type="file" id="chart-file" accept="image/*">
+      <div class="upload-icon" id="upload-icon">📊</div>
+      <div class="uz-title" id="upload-title">Drop your chart screenshot here</div>
+      <div class="uz-sub" id="upload-sub">15m · 80–120 candles · standard candlesticks · volume bars visible</div>
+    </div>
+    <div id="preview-wrap">
+      <div class="preview-bar"><span id="file-name">chart.png</span><button id="remove-file-btn">✕ Remove</button></div>
+      <img id="preview-img" alt="Chart preview">
+    </div>
+
+    <button class="run-btn" id="run-btn" disabled>🏦 Run full desk analysis</button>
+
+    <div class="progress-row" id="progress-row" style="display:none;">
+      <span class="progress-label">Agents</span>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <span class="progress-count" id="progress-count">0 / 9</span>
+    </div>
+
+    <div class="section-label" id="agents-label" style="display:none;">Specialist agents</div>
+    <div class="agents-grid">
+      <div class="agent-card" id="card-chart-qa"><div class="ac-head"><div class="ac-avatar av-blue">🔍</div><div><div class="ac-name">Chart QA</div><div class="ac-role">Auto-checklist · verify</div></div><span class="ac-status st-idle" id="s-chart-qa">idle</span></div><div id="b-chart-qa"><div class="ac-detail muted">Awaiting chart...</div></div></div>
+      <div class="agent-card" id="card-trend"><div class="ac-head"><div class="ac-avatar av-green">📈</div><div><div class="ac-name">Trend Analyst</div><div class="ac-role">Structure · direction</div></div><span class="ac-status st-idle" id="s-trend">idle</span></div><div id="b-trend"><div class="ac-detail muted">Awaiting chart...</div></div></div>
+      <div class="agent-card" id="card-momentum"><div class="ac-head"><div class="ac-avatar av-teal">⚡</div><div><div class="ac-name">Momentum Desk</div><div class="ac-role">RSI · MACD · velocity</div></div><span class="ac-status st-idle" id="s-momentum">idle</span></div><div id="b-momentum"><div class="ac-detail muted">Awaiting chart...</div></div></div>
+      <div class="agent-card" id="card-sr"><div class="ac-head"><div class="ac-avatar av-amber">📏</div><div><div class="ac-name">S/R Mapper</div><div class="ac-role">Levels · zones · gaps</div></div><span class="ac-status st-idle" id="s-sr">idle</span></div><div id="b-sr"><div class="ac-detail muted">Awaiting chart...</div></div></div>
+      <div class="agent-card" id="card-risk"><div class="ac-head"><div class="ac-avatar av-coral">🛡️</div><div><div class="ac-name">Risk Manager</div><div class="ac-role">SL · R:R · position</div></div><span class="ac-status st-idle" id="s-risk">idle</span></div><div id="b-risk"><div class="ac-detail muted">Awaiting chart...</div></div></div>
+      <div class="agent-card" id="card-pattern"><div class="ac-head"><div class="ac-avatar av-pink">🔺</div><div><div class="ac-name">Pattern Recognition</div><div class="ac-role">Formations · setups</div></div><span class="ac-status st-idle" id="s-pattern">idle</span></div><div id="b-pattern"><div class="ac-detail muted">Awaiting chart...</div></div></div>
+      <div class="agent-card" id="card-volume"><div class="ac-head"><div class="ac-avatar av-gray">📊</div><div><div class="ac-name">Volume Specialist</div><div class="ac-role">Profile · absorption</div></div><span class="ac-status st-idle" id="s-volume">idle</span></div><div id="b-volume"><div class="ac-detail muted">Awaiting chart...</div></div></div>
+      <div class="agent-card" id="card-macro"><div class="ac-head"><div class="ac-avatar av-orange">🌐</div><div><div class="ac-name">Macro + News + Calendar</div><div class="ac-role">Web search · events · sentiment</div></div><span class="ac-status st-idle" id="s-macro">idle</span></div><div id="b-macro"><div class="ac-detail muted">Will web-search live events...</div></div></div>
+      <div class="agent-card full" id="card-exec"><div class="ac-head"><div class="ac-avatar av-purple">⚖️</div><div><div class="ac-name">Head of Trading</div><div class="ac-role">Final verdict · journal memory · all agents</div></div><span class="ac-status st-idle" id="s-exec">idle</span></div><div id="b-exec"><div class="ac-detail muted">Waits for all agents + journal learning...</div></div></div>
+    </div>
+    <div class="verdict-panel" id="verdict-panel"></div>
+  </div>
+
+  <!-- JOURNAL PANEL -->
+  <div id="panel-journal" class="panel">
+    <div class="journal-top-row">
+      <div class="section-label" style="margin:0;">Trade log — all markets</div>
+      <button class="clear-btn" id="clear-journal-btn">🗑 Clear</button>
+    </div>
+    <div class="journal-stats" id="journal-stats"></div>
+    <div class="journal-filters">
+      <button class="jf-btn active" data-filter="all">All</button>
+      <button class="jf-btn" data-filter="crypto">Crypto</button>
+      <button class="jf-btn" data-filter="stocks">Stocks</button>
+      <button class="jf-btn" data-filter="forex">Forex</button>
+      <button class="jf-btn" data-filter="futures">Futures</button>
+      <button class="jf-btn" data-filter="LONG">Long</button>
+      <button class="jf-btn" data-filter="SHORT">Short</button>
+      <button class="jf-btn" data-filter="win">Wins</button>
+      <button class="jf-btn" data-filter="loss">Losses</button>
+    </div>
+    <div class="journal-list" id="journal-list"></div>
+  </div>
+
+  <!-- SETTINGS PANEL -->
+  <div id="panel-settings" class="panel">
+    <div class="section-label">Confidence threshold</div>
+    <div class="conf-control">
+      <div class="conf-row-top"><span class="conf-title">Minimum to approve a trade</span><span class="conf-val-display" id="conf-display-2">70%</span></div>
+      <input type="range" min="50" max="95" step="5" value="70" id="conf-slider-2">
+      <div class="conf-labels"><span>50%</span><span>70%</span><span>95%</span></div>
+      <div class="conf-hint" id="conf-hint-2">Standard threshold.</div>
+    </div>
+    <div class="section-label">Asset class rules</div>
+    <div class="info-box">
+      <strong>Crypto</strong> — 24/7 market. All sessions valid. News and whale activity can spike at any time. Scalp: 5m–15m.<br><br>
+      <strong>Stocks</strong> — US market 9:30am–4pm ET. Pre-market and after-hours have wider spreads and lower volume. Earnings reports are treated as high-impact events. Avoid 30 min before/after open.<br><br>
+      <strong>Forex</strong> — London and New York overlaps are highest volume. Asian session tends to be quieter. Avoid major central bank events.<br><br>
+      <strong>Futures</strong> — ES, NQ, RTY, CL, GC. Respect contract rollover dates. Watch for gap opens at CME open. FOMC and CPI move all futures markets. Margin requirements are higher.
+    </div>
+    <div class="section-label">How journal learning works</div>
+    <div class="info-box">
+      Every analysis is auto-logged. The Head of Trading reads your win rate, long vs short performance, high-confidence trade results, and recent trade history before issuing each new verdict. Mark outcomes in the Journal tab to activate full learning.
+    </div>
+    <div class="section-label">About this deployment</div>
+    <div class="info-box">
+      This app calls a small serverless backend (<code>/api/claude.js</code>) that securely holds your Anthropic API key. Your key is never exposed to the browser. Live price data is from CoinGecko (crypto) and Frankfurter (forex) — both free, no key required. News is from CryptoPanic plus live web search performed by the Macro agent.
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
